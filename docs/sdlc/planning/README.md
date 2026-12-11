@@ -5,31 +5,31 @@
 <!-- sdlc:auto:start narrative -->
 ### EPIC-001 · approved · source: planning:EPIC-001
 
-Email-and-password sign-up, sign-in and sign-out for the app; a signed-out visitor sees only the sign-in page, passwords are hashed, and sessions end on sign-out.
+Covers email-and-password sign-up, sign-in and sign-out, with signed-out visitors restricted to the sign-in page. Passwords are stored hashed and sessions end cleanly on sign-out.
 
-Assumptions surfaced: auth uses email+password with session-based login and hashed passwords (bcrypt/argon2); no external auth services required. The app is free with no payment, billing or subscription features.
+Assumptions surfaced: auth uses email+password with session-based login and hashed passwords (bcrypt/argon2), no external auth services required; the app is free with no payment, billing or subscription features.
 
 **Related:** US-001, US-002, US-003, US-004
 
 ### EPIC-002 · approved · source: planning:EPIC-002
 
-A signed-in person creates, lists, renames and deletes their own shelves. Shelf names are at most 100 characters and unique per person; duplicates are rejected as 'taken'.
+Covers creating, listing, renaming and deleting a signed-in person's own shelves. Shelf names are capped at 100 characters and must be unique per person, with duplicates rejected as 'taken'.
 
-Assumption surfaced: deleting a shelf removes all books on it (cascade delete).
+Assumption surfaced: deleting a shelf cascades to delete all books on it.
 
 **Related:** US-005, US-006, US-007, US-008
 
 ### EPIC-003 · approved · source: planning:EPIC-003
 
-A signed-in person adds, views, edits, moves, marks and deletes books within their own shelves. A shelf's books are listed newest-first with title, author and read status.
+Covers adding, viewing, editing, moving, read/unread toggling and deleting books within a person's own shelves. Shelf book lists show title, author and read status, ordered newest-first.
 
-Assumptions surfaced: title/author length cap ~255 characters; ordering is by date added (creation time); no read date is tracked.
+Assumptions surfaced: title/author length cap of ~255 characters; ordering is by date added (creation time); no read date is tracked for the read/unread toggle.
 
 **Related:** US-009, US-010, US-011, US-012, US-013, US-014
 
 ### EPIC-004 · approved · source: planning:EPIC-004
 
-Each shelf holds at most MAX_BOOKS_PER_SHELF books, a single app-wide configurable setting defaulting to 50; the app reports 'shelf is full' when adding or moving a book into a full shelf.
+Covers enforcing a per-shelf book limit (MAX_BOOKS_PER_SHELF, default 50) on both add and move operations, reporting 'shelf is full' when exceeded. The limit is a single app-wide configurable setting, not per-shelf.
 
 Assumption surfaced: MAX_BOOKS_PER_SHELF is one app-wide value, not configurable per shelf.
 
@@ -37,9 +37,25 @@ Assumption surfaced: MAX_BOOKS_PER_SHELF is one app-wide value, not configurable
 
 ### EPIC-005 · approved · source: planning:EPIC-005
 
-Each person's shelves and books are private; no one can see or change another person's data, and attempts to access another person's shelf or book return not-found.
+Covers ensuring each person's shelves and books are visible and editable only by that person, with attempts to access another person's data returning not-found.
 
-Assumption surfaced: low-scale personal-use app with no concurrency, bulk-import or high-throughput needs, stored in PostgreSQL with no external services.
+Assumption surfaced: low-scale personal-use app with no concurrency, bulk-import or high-throughput needs; data stored in PostgreSQL with no external services.
 
 **Related:** US-017
+
+### PLAN-SPRINT-1 · approved · source: planning:Sprint 1
+
+Sprint 1 targets the authentication and session foundation: sign-up, sign-in, sign-out, and restricting signed-out visitors to the sign-in page.
+
+Goal: 'Authentication and session foundation: sign-up, sign-in, sign-out, and sign-in-only access for signed-out visitors'. Capacity: 30 points. Part of approved plan version 1. Specific item-to-sprint assignment beyond this goal statement is not given in the input.
+
+**Related:** EPIC-001
+
+### PLAN-SPRINT-2 · approved · source: planning:Sprint 2
+
+Sprint 2 targets shelf management (create, list, rename, delete-with-cascade) plus the first book-adding capability.
+
+Goal: 'Shelf management (create, list, rename, delete-with-cascade) and the first book-adding capability'. Capacity: 30 points. Part of approved plan version 1. Specific item-to-sprint assignment beyond this goal statement is not given in the input.
+
+**Related:** EPIC-002, US-009
 <!-- sdlc:auto:end narrative -->
