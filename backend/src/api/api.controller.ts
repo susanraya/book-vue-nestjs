@@ -6,21 +6,40 @@
  * Every handler is a stub returning a placeholder. The shape comes from the approved
  * API spec; the behaviour does not exist yet.
  */
-import { Controller, Delete, Get, Patch, Post } from "@nestjs/common";
-import { ApiOperation, ApiParam } from "@nestjs/swagger";
+import { Controller, Delete, Get, Patch, Post, Req, UseGuards } from "@nestjs/common";
+import {
+  ApiBearerAuth,
+  ApiOkResponse,
+  ApiOperation,
+  ApiParam,
+  ApiUnauthorizedResponse,
+} from "@nestjs/swagger";
 
+import { AuthenticatedRequest, extractBearerToken, SessionGuard } from "../auth/session.guard";
+import { SessionService } from "../auth/session.service";
+import { ErrorDto } from "../errors";
 import { notImplemented } from "../stubs";
+import { LogoutResponseDto } from "./dto/logout-response.dto";
 
 @Controller()
 export class ApiController {
+  constructor(private readonly sessionService: SessionService) {}
+
   /** Revoke the current session on the server. */
   @ApiOperation({
     operationId: "post_auth_logout",
     summary: "Revoke the current session on the server.",
   })
+  @ApiBearerAuth()
+  @ApiOkResponse({ type: LogoutResponseDto })
+  @ApiUnauthorizedResponse({
+    type: ErrorDto,
+    description: "No valid session token was presented.",
+  })
+  @UseGuards(SessionGuard)
   @Post("/auth/logout")
-  postAuthLogout(): Record<string, string> {
-    return notImplemented("POST /auth/logout");
+  postAuthLogout(@Req() request: AuthenticatedRequest): Promise<LogoutResponseDto> {
+    return this.sessionService.revoke(extractBearerToken(request));
   }
 
   /** List the signed-in person's shelves. */

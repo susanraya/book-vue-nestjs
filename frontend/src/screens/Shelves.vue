@@ -4,6 +4,8 @@ import { Button, Card, CardContent, Input, Label, Avatar, Separator, Empty } fro
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
+import { api } from "@/api/client";
+import { clearSessionToken } from "@/lib/api";
 
 const {
   IconPlus,
@@ -176,7 +178,18 @@ const spines = (n) => {
   return out;
 };
 
-const signOut = () => navigate("sign-in");
+const signingOut = ref(false);
+const signOut = async () => {
+  if (signingOut.value) return;
+  signingOut.value = true;
+  try {
+    await api.POST("/auth/logout");
+  } finally {
+    clearSessionToken();
+    signingOut.value = false;
+    navigate("sign-in");
+  }
+};
 </script>
 
 <template>

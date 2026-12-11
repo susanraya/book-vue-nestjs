@@ -155,6 +155,209 @@
           "Auth"
         ]
       }
+    },
+    "/auth/logout": {
+      "post": {
+        "operationId": "post_auth_logout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogoutResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session token was presented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke the current session on the server.",
+        "tags": [
+          "Api"
+        ]
+      }
+    },
+    "/shelves": {
+      "get": {
+        "operationId": "get_shelves",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List the signed-in person's shelves.",
+        "tags": [
+          "Api"
+        ]
+      },
+      "post": {
+        "operationId": "post_shelves",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Create a shelf; name max 100 chars, unique per person.",
+        "tags": [
+          "Api"
+        ]
+      }
+    },
+    "/shelves/{shelfId}": {
+      "patch": {
+        "operationId": "patch_shelves_by_shelfid",
+        "parameters": [
+          {
+            "name": "shelfId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Rename a shelf; same name rules. Not-found if not owned.",
+        "tags": [
+          "Api"
+        ]
+      },
+      "delete": {
+        "operationId": "delete_shelves_by_shelfid",
+        "parameters": [
+          {
+            "name": "shelfId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Delete a shelf and cascade-remove its books. Not-found if not owned.",
+        "tags": [
+          "Api"
+        ]
+      }
+    },
+    "/shelves/{shelfId}/books": {
+      "get": {
+        "operationId": "get_shelves_by_shelfid_books",
+        "parameters": [
+          {
+            "name": "shelfId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List a shelf's books newest-first with title, author and read status.",
+        "tags": [
+          "Api"
+        ]
+      },
+      "post": {
+        "operationId": "post_shelves_by_shelfid_books",
+        "parameters": [
+          {
+            "name": "shelfId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Add a book; title and author required, max 255 chars. Rejects when the shelf is full.",
+        "tags": [
+          "Api"
+        ]
+      }
+    },
+    "/books/{bookId}": {
+      "patch": {
+        "operationId": "patch_books_by_bookid",
+        "parameters": [
+          {
+            "name": "bookId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Edit title/author, toggle read status, or move to another owned shelf. Not-found if not owned; shelf-is-full if target full.",
+        "tags": [
+          "Api"
+        ]
+      },
+      "delete": {
+        "operationId": "delete_books_by_bookid",
+        "parameters": [
+          {
+            "name": "bookId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Delete a book. Not-found if not owned.",
+        "tags": [
+          "Api"
+        ]
+      }
     }
   },
   "info": {
@@ -279,6 +482,18 @@
         "required": [
           "token",
           "user"
+        ]
+      },
+      "LogoutResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Confirms the session has been revoked."
+          }
+        },
+        "required": [
+          "success"
         ]
       }
     }

@@ -27,6 +27,13 @@ import { UserDto } from "./dto/user.dto";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const BCRYPT_ROUNDS = 10;
+const DEFAULT_SESSION_TIMEOUT_MINUTES = 30;
+
+/** How long a session stays valid after it is opened (NFR-002), in minutes. */
+export function sessionTimeoutMinutes(env: NodeJS.ProcessEnv = process.env): number {
+  const parsed = Number(env.SESSION_TIMEOUT_MINUTES);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : DEFAULT_SESSION_TIMEOUT_MINUTES;
+}
 
 @Injectable()
 export class AuthService {
@@ -104,11 +111,14 @@ export class AuthService {
     }
 
     const token = randomUUID();
+    const createdAt = new Date();
+    const expiresAt = new Date(createdAt.getTime() + sessionTimeoutMinutes() * 60_000);
     await database.insert(sessions).values({
       id: randomUUID(),
       token,
       userId: account.id,
-      createdAt: new Date(),
+      createdAt,
+      expiresAt,
     });
 
     return { token, user: { id: account.id, email: account.email } };
@@ -123,7 +133,7 @@ export class AuthService {
     const database = await db();
     const found = await database.select().from(sessions).where(eq(sessions.token, token)).limit(1);
     const session = found[0];
-    if (!session) {
+    if (!session || session.expiresAt.getTime() <= Date.now()) {
       throw new UnauthorizedException({ code: UNAUTHORIZED.code, message: UNAUTHORIZED.message });
     }
 

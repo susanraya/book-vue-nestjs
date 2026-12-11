@@ -22,4 +22,5 @@ export const sessions = pgTable("sessions", {
     .notNull()
     .references(() => users.id),
   createdAt: timestamp("created_at").notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
 });
