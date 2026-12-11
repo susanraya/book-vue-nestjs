@@ -25,3 +25,15 @@ export const VALIDATION_ERROR = {
   code: "VALIDATION_ERROR",
   message: "The request is missing required fields or contains invalid values.",
 };
+
+export const INVALID_CREDENTIALS = {
+  status: 401,
+  code: "INVALID_CREDENTIALS",
+  message: "The email address or password is incorrect.",
+};
+
+export const UNAUTHORIZED = {
+  status: 401,
+  code: "UNAUTHORIZED",
+  message: "A valid session is required to access this resource.",
+};

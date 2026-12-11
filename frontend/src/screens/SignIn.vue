@@ -18,8 +18,6 @@ const tabs = [
   { key: "signup", label: "Create account" },
 ];
 
-const registeredEmails = ["susan.raya@quorq.ai", "marek.olah@quorq.ai", "tomas.brandl@quorq.ai"];
-
 const spines = [
   { title: "Piranesi", h: 184, w: 36, bg: "primary" },
   { title: "The Overstory", h: 212, w: 40, bg: "paper" },
@@ -62,7 +60,7 @@ const noticeOpen = ref(true);
 const mounted = ref(false);
 const panelIn = ref(false);
 
-let timer = null;
+const timer = null;
 onMounted(() => {
   mounted.value = true;
 });
@@ -110,21 +108,25 @@ function submit() {
     submitSignup();
     return;
   }
+  submitSignin();
+}
+
+async function submitSignin() {
   status.value = "loading";
-  if (timer) clearTimeout(timer);
-  timer = setTimeout(() => {
-    const known = registeredEmails.includes(email.value.trim().toLowerCase());
-    if (!known) {
-      status.value = "idle";
-      formError.value = "Email and password do not match an account. Check both and try again.";
-      return;
-    }
-    status.value = "done";
-    panelIn.value = false;
-    nextTick(() => {
-      panelIn.value = true;
-    });
-  }, 850);
+  const { data, error } = await api.POST("/auth/login", {
+    body: { email: email.value.trim(), password: password.value },
+  });
+  if (error || !data) {
+    status.value = "idle";
+    formError.value = "Email and password do not match an account. Check both and try again.";
+    return;
+  }
+  setSessionToken(data.token);
+  status.value = "done";
+  panelIn.value = false;
+  nextTick(() => {
+    panelIn.value = true;
+  });
 }
 
 async function submitSignup() {

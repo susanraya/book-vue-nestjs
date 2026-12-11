@@ -1,62 +1,91 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="12" failures="2" errors="0" time="56.064">
-    <testsuite name="tests/database.test.ts" timestamp="2026-12-11T21:27:05.992Z" hostname="6b36db60f11b" tests="3" failures="0" errors="0" skipped="0" time="0.0083565">
-        <testcase classname="tests/database.test.ts" name="databaseUrl &gt; drops the driver part the platform writes" time="0.003184208">
+<testsuites name="vitest tests" tests="21" failures="3" errors="0" time="56.099">
+    <testsuite name="tests/database.test.ts" timestamp="2026-12-11T22:01:35.023Z" hostname="e433d040a654" tests="3" failures="0" errors="0" skipped="0" time="0.00216175">
+        <testcase classname="tests/database.test.ts" name="databaseUrl &gt; drops the driver part the platform writes" time="0.000800125">
         </testcase>
-        <testcase classname="tests/database.test.ts" name="databaseUrl &gt; refuses to guess when no database is set" time="0.001343959">
+        <testcase classname="tests/database.test.ts" name="databaseUrl &gt; refuses to guess when no database is set" time="0.000454958">
         </testcase>
-        <testcase classname="tests/database.test.ts" name="createStatements &gt; creates only tables that do not exist yet" time="0.000654958">
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/health.test.ts" timestamp="2026-12-11T21:27:05.996Z" hostname="6b36db60f11b" tests="1" failures="0" errors="0" skipped="0" time="0.92445175">
-        <testcase classname="tests/health.test.ts" name="health &gt; reports ok" time="0.045436375">
+        <testcase classname="tests/database.test.ts" name="createStatements &gt; creates only tables that do not exist yet" time="0.000357459">
         </testcase>
     </testsuite>
-    <testsuite name="tests/unit/auth.unit.test.ts" timestamp="2026-12-11T21:27:05.997Z" hostname="6b36db60f11b" tests="5" failures="0" errors="0" skipped="0" time="16.810744758">
-        <testcase classname="tests/unit/auth.unit.test.ts" name="AuthService.signup &gt; ac001 creates an account, hashes the password, and returns the new user" time="5.071266377">
+    <testsuite name="tests/health.test.ts" timestamp="2026-12-11T22:01:35.024Z" hostname="e433d040a654" tests="1" failures="0" errors="0" skipped="0" time="0.129895">
+        <testcase classname="tests/health.test.ts" name="health &gt; reports ok" time="0.012157458">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/auth-login.test.ts" timestamp="2026-12-11T22:01:35.025Z" hostname="e433d040a654" tests="6" failures="0" errors="0" skipped="0" time="5.189374294">
+        <testcase classname="tests/unit/auth-login.test.ts" name="AuthService.login &gt; ac004 signs in with correct credentials and opens a session" time="1.554732084">
             <system-err>
 DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
 
             </system-err>
         </testcase>
-        <testcase classname="tests/unit/auth.unit.test.ts" name="AuthService.signup &gt; ac002 rejects a duplicate email and does not create a second account" time="3.366204877">
+        <testcase classname="tests/unit/auth-login.test.ts" name="AuthService.login &gt; ac005 rejects an unregistered email with a generic message" time="0.859291709">
             <system-err>
 DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
 
             </system-err>
         </testcase>
-        <testcase classname="tests/unit/auth.unit.test.ts" name="AuthService.signup &gt; ac003 rejects a blank email" time="2.90564971">
+        <testcase classname="tests/unit/auth-login.test.ts" name="AuthService.login &gt; ac005 rejects a wrong password with the same generic message as an unregistered email" time="0.82074425">
             <system-err>
 DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
 
             </system-err>
         </testcase>
-        <testcase classname="tests/unit/auth.unit.test.ts" name="AuthService.signup &gt; ac003 rejects a blank password" time="2.032987334">
+        <testcase classname="tests/unit/auth-login.test.ts" name="AuthService.login &gt; ac005 rejects a blank email or password" time="0.001632375">
+        </testcase>
+        <testcase classname="tests/unit/auth-login.test.ts" name="AuthService.userForToken &gt; ac004 resolves the signed-in person from a valid session token" time="1.141428501">
             <system-err>
 DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
 
             </system-err>
         </testcase>
-        <testcase classname="tests/unit/auth.unit.test.ts" name="AuthService.signup &gt; ac003 rejects a malformed email" time="3.423359543">
+        <testcase classname="tests/unit/auth-login.test.ts" name="AuthService.userForToken &gt; ac005 rejects a missing or unknown token" time="0.809620376">
             <system-err>
 DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
 
             </system-err>
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/us001-signup.test.ts" timestamp="2026-12-11T21:27:06.007Z" hostname="6b36db60f11b" tests="3" failures="2" errors="0" skipped="0" time="10.140138505">
-        <testcase classname="tests/integration/us001-signup.test.ts" name="us001 signup &gt; TC-029 sign up with a new, valid email and password succeeds" time="6.318443169">
+    <testsuite name="tests/unit/auth.unit.test.ts" timestamp="2026-12-11T22:01:35.027Z" hostname="e433d040a654" tests="5" failures="0" errors="0" skipped="0" time="5.04476471">
+        <testcase classname="tests/unit/auth.unit.test.ts" name="AuthService.signup &gt; ac001 creates an account, hashes the password, and returns the new user" time="1.593315543">
             <system-err>
 DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
 
             </system-err>
-            <failure message="Test timed out in 5000ms.
-If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;." type="Error">
-Error: Test timed out in 5000ms.
-If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;.
-            </failure>
         </testcase>
-        <testcase classname="tests/integration/us001-signup.test.ts" name="us001 signup &gt; TC-031 signup rejected when the email is already registered" time="2.501339001">
+        <testcase classname="tests/unit/auth.unit.test.ts" name="AuthService.signup &gt; ac002 rejects a duplicate email and does not create a second account" time="1.11051225">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/auth.unit.test.ts" name="AuthService.signup &gt; ac003 rejects a blank email" time="0.82446575">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/auth.unit.test.ts" name="AuthService.signup &gt; ac003 rejects a blank password" time="0.822987708">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/auth.unit.test.ts" name="AuthService.signup &gt; ac003 rejects a malformed email" time="0.691964707">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us001-signup.test.ts" timestamp="2026-12-11T22:01:35.029Z" hostname="e433d040a654" tests="3" failures="1" errors="0" skipped="0" time="3.654953335">
+        <testcase classname="tests/integration/us001-signup.test.ts" name="us001 signup &gt; TC-029 sign up with a new, valid email and password succeeds" time="2.483281501">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/integration/us001-signup.test.ts" name="us001 signup &gt; TC-031 signup rejected when the email is already registered" time="0.966681334">
             <system-err>
 DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
 
@@ -77,7 +106,49 @@ AssertionError: expected { …(2) } to match object { message: StringMatching{�
  ❯ tests/integration/us001-signup.test.ts:69:31
             </failure>
         </testcase>
-        <testcase classname="tests/integration/us001-signup.test.ts" name="us001 signup &gt; TC-033 signup rejected for missing or malformed input" time="0.022307042">
+        <testcase classname="tests/integration/us001-signup.test.ts" name="us001 signup &gt; TC-033 signup rejected for missing or malformed input" time="0.009086667">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us002-signin.test.ts" timestamp="2026-12-11T22:01:35.031Z" hostname="e433d040a654" tests="3" failures="2" errors="0" skipped="0" time="8.679174879">
+        <testcase classname="tests/integration/us002-signin.test.ts" name="us002 sign in &gt; TC-007 correct email and password signs in and opens a session" time="3.619445376">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+            <failure message="expected 201 to be 200 // Object.is equality" type="AssertionError">
+AssertionError: expected 201 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 201
+
+ ❯ tests/integration/us002-signin.test.ts:41:34
+            </failure>
+        </testcase>
+        <testcase classname="tests/integration/us002-signin.test.ts" name="us002 sign in &gt; TC-009 sign-in with an unregistered email fails with a generic message" time="1.049154">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+            <failure message="expected &apos;The email address or password is inco…&apos; not to match /email/i" type="AssertionError">
+AssertionError: expected &apos;The email address or password is inco…&apos; not to match /email/i
+
+- Expected: 
+/email/i
+
++ Received: 
+&quot;The email address or password is incorrect.&quot;
+
+ ❯ tests/integration/us002-signin.test.ts:69:44
+            </failure>
+        </testcase>
+        <testcase classname="tests/integration/us002-signin.test.ts" name="us002 sign in &gt; TC-010 sign-in with a wrong password fails with the same generic message" time="1.218049875">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
         </testcase>
     </testsuite>
 </testsuites>

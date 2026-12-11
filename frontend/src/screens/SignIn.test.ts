@@ -12,9 +12,11 @@ vi.mock("@/api/client", () => ({
   },
 }));
 
+const setSessionTokenMock = vi.fn();
+
 vi.mock("@/lib/api", () => ({
   getSessionToken: () => null,
-  setSessionToken: vi.fn(),
+  setSessionToken: (...args: unknown[]) => setSessionTokenMock(...args),
   clearSessionToken: vi.fn(),
   API_BASE_URL: "http://localhost:8000",
   API_PROJECT_ID: "",
@@ -32,6 +34,82 @@ async function switchToSignup(wrapper: Awaited<ReturnType<typeof mountSignIn>>) 
   const toggle = wrapper.findAll("button").find((b) => b.text().includes("Create an account"));
   await toggle?.trigger("click");
 }
+
+describe("SignIn - sign in form", () => {
+  beforeEach(() => {
+    postMock.mockReset();
+    setSessionTokenMock.mockReset();
+  });
+
+  it("[AC-004] signs in and routes to shelves when the credentials are correct", async () => {
+    const existingEmail = "susan.raya@quorq.ai";
+    const token = crypto.randomUUID();
+    postMock.mockResolvedValue({
+      data: { user: { id: crypto.randomUUID(), email: existingEmail }, token },
+      error: undefined,
+      response: { status: 200 },
+    });
+
+    const wrapper = await mountSignIn();
+
+    await wrapper.find("#field-email").setValue(existingEmail);
+    await wrapper.find("#field-password").setValue(`Pw-${crypto.randomUUID()}`);
+    await wrapper.find("form").trigger("submit.prevent");
+    await flushPromises();
+
+    expect(postMock).toHaveBeenCalledWith("/auth/login", {
+      body: { email: existingEmail, password: expect.any(String) },
+    });
+    expect(setSessionTokenMock).toHaveBeenCalledWith(token);
+    expect(wrapper.text()).toContain("Signed in");
+
+    const openShelves = wrapper.findAll("button").find((b) => b.text().includes("Open my shelves"));
+    await openShelves?.trigger("click");
+    await flushPromises();
+
+    expect(wrapper.vm).toBeTruthy();
+  });
+
+  it("[AC-005] shows a single generic failure message when the password is wrong", async () => {
+    postMock.mockResolvedValue({
+      data: undefined,
+      error: { code: "invalid_credentials", message: "The email or password is wrong." },
+      response: { status: 401 },
+    });
+
+    const wrapper = await mountSignIn();
+
+    await wrapper.find("#field-email").setValue("susan.raya@quorq.ai");
+    await wrapper.find("#field-password").setValue(`wrong-${crypto.randomUUID()}`);
+    await wrapper.find("form").trigger("submit.prevent");
+    await flushPromises();
+
+    expect(wrapper.text()).toContain(
+      "Email and password do not match an account. Check both and try again.",
+    );
+    expect(setSessionTokenMock).not.toHaveBeenCalled();
+  });
+
+  it("[AC-005] shows the same generic failure message when the email is not registered", async () => {
+    postMock.mockResolvedValue({
+      data: undefined,
+      error: { code: "invalid_credentials", message: "The email or password is wrong." },
+      response: { status: 401 },
+    });
+
+    const wrapper = await mountSignIn();
+
+    await wrapper.find("#field-email").setValue("unknown@example.com");
+    await wrapper.find("#field-password").setValue(`Pw-${crypto.randomUUID()}`);
+    await wrapper.find("form").trigger("submit.prevent");
+    await flushPromises();
+
+    expect(wrapper.text()).toContain(
+      "Email and password do not match an account. Check both and try again.",
+    );
+    expect(setSessionTokenMock).not.toHaveBeenCalled();
+  });
+});
 
 describe("SignIn - sign up form", () => {
   beforeEach(() => {

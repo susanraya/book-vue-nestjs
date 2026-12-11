@@ -13,17 +13,6 @@ import { notImplemented } from "../stubs";
 
 @Controller()
 export class ApiController {
-  /** Sign in; returns an opaque session token in the body. One generic message on failure. */
-  @ApiOperation({
-    operationId: "post_auth_login",
-    summary:
-      "Sign in; returns an opaque session token in the body. One generic message on failure.",
-  })
-  @Post("/auth/login")
-  postAuthLogin(): Record<string, string> {
-    return notImplemented("POST /auth/login");
-  }
-
   /** Revoke the current session on the server. */
   @ApiOperation({
     operationId: "post_auth_logout",
@@ -32,16 +21,6 @@ export class ApiController {
   @Post("/auth/logout")
   postAuthLogout(): Record<string, string> {
     return notImplemented("POST /auth/logout");
-  }
-
-  /** Return the signed-in person; used by the SPA to gate views. */
-  @ApiOperation({
-    operationId: "get_me",
-    summary: "Return the signed-in person; used by the SPA to gate views.",
-  })
-  @Get("/me")
-  getMe(): Record<string, string> {
-    return notImplemented("GET /me");
   }
 
   /** List the signed-in person's shelves. */
