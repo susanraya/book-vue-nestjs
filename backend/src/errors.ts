@@ -1,0 +1,27 @@
+/**
+ * The API's error body and the error codes its endpoints return.
+ *
+ * One shared DTO describes every error response; each endpoint cites the codes it can
+ * return so the generated client and its callers know what to expect.
+ */
+import { ApiProperty } from "@nestjs/swagger";
+
+export class ErrorDto {
+  @ApiProperty({ description: "A stable machine-readable error code." })
+  code!: string;
+
+  @ApiProperty({ description: "A short, human-readable message describing the error." })
+  message!: string;
+}
+
+export const EMAIL_ALREADY_REGISTERED = {
+  status: 409,
+  code: "EMAIL_ALREADY_REGISTERED",
+  message: "An account with this email address already exists.",
+};
+
+export const VALIDATION_ERROR = {
+  status: 400,
+  code: "VALIDATION_ERROR",
+  message: "The request is missing required fields or contains invalid values.",
+};

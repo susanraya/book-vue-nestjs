@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="12" failures="2" errors="0" time="56.064">
+    <testsuite name="tests/database.test.ts" timestamp="2026-12-11T21:27:05.992Z" hostname="6b36db60f11b" tests="3" failures="0" errors="0" skipped="0" time="0.0083565">
+        <testcase classname="tests/database.test.ts" name="databaseUrl &gt; drops the driver part the platform writes" time="0.003184208">
+        </testcase>
+        <testcase classname="tests/database.test.ts" name="databaseUrl &gt; refuses to guess when no database is set" time="0.001343959">
+        </testcase>
+        <testcase classname="tests/database.test.ts" name="createStatements &gt; creates only tables that do not exist yet" time="0.000654958">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/health.test.ts" timestamp="2026-12-11T21:27:05.996Z" hostname="6b36db60f11b" tests="1" failures="0" errors="0" skipped="0" time="0.92445175">
+        <testcase classname="tests/health.test.ts" name="health &gt; reports ok" time="0.045436375">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/auth.unit.test.ts" timestamp="2026-12-11T21:27:05.997Z" hostname="6b36db60f11b" tests="5" failures="0" errors="0" skipped="0" time="16.810744758">
+        <testcase classname="tests/unit/auth.unit.test.ts" name="AuthService.signup &gt; ac001 creates an account, hashes the password, and returns the new user" time="5.071266377">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/auth.unit.test.ts" name="AuthService.signup &gt; ac002 rejects a duplicate email and does not create a second account" time="3.366204877">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/auth.unit.test.ts" name="AuthService.signup &gt; ac003 rejects a blank email" time="2.90564971">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/auth.unit.test.ts" name="AuthService.signup &gt; ac003 rejects a blank password" time="2.032987334">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/auth.unit.test.ts" name="AuthService.signup &gt; ac003 rejects a malformed email" time="3.423359543">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us001-signup.test.ts" timestamp="2026-12-11T21:27:06.007Z" hostname="6b36db60f11b" tests="3" failures="2" errors="0" skipped="0" time="10.140138505">
+        <testcase classname="tests/integration/us001-signup.test.ts" name="us001 signup &gt; TC-029 sign up with a new, valid email and password succeeds" time="6.318443169">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+            <failure message="Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;." type="Error">
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;.
+            </failure>
+        </testcase>
+        <testcase classname="tests/integration/us001-signup.test.ts" name="us001 signup &gt; TC-031 signup rejected when the email is already registered" time="2.501339001">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+            <failure message="expected { …(2) } to match object { message: StringMatching{…} }
+(1 matching property omitted from actual)" type="AssertionError">
+AssertionError: expected { …(2) } to match object { message: StringMatching{…} }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  Object {
+-   &quot;message&quot;: StringMatching /already registered/i,
++   &quot;message&quot;: &quot;An account with this email address already exists.&quot;,
+  }
+
+ ❯ tests/integration/us001-signup.test.ts:69:31
+            </failure>
+        </testcase>
+        <testcase classname="tests/integration/us001-signup.test.ts" name="us001 signup &gt; TC-033 signup rejected for missing or malformed input" time="0.022307042">
+        </testcase>
+    </testsuite>
+</testsuites>
