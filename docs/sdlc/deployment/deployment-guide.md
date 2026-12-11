@@ -7,7 +7,11 @@ Pushes to `main` run `.github/workflows/deploy.yml`, which builds the API image 
 <!-- sdlc:auto:end how-it-deploys -->
 
 <!-- sdlc:auto:start environments -->
-_No environments recorded._
+| Name | Service | Runtime | Scaling | Environment |
+|---|---|---|---|---|
+| Vue SPA static site | S3 + CloudFront | Static build (Vite) | CDN-served, single small app | dev |
+| NestJS API | AWS App Runner | Node.js 20 container | 1 instance, scale as users grow | dev |
+| PostgreSQL | Amazon RDS for PostgreSQL 16 | PostgreSQL 16 | Single small instance (db.t4g.micro) | dev |
 <!-- sdlc:auto:end environments -->
 
 <!-- sdlc:auto:start live -->
@@ -15,5 +19,12 @@ _Not deployed yet._
 <!-- sdlc:auto:end live -->
 
 <!-- sdlc:auto:start topology -->
-_No deployment topology recorded._
+```mermaid
+graph LR
+  n_Vue_SPA_static_site["Vue SPA static site<br/>S3 + CloudFront"]
+  n_NestJS_API["NestJS API<br/>AWS App Runner"]
+  n_PostgreSQL["PostgreSQL<br/>Amazon RDS for PostgreSQL 16"]
+  n_Vue_SPA_static_site -->|"HTTPS"| n_NestJS_API
+  n_NestJS_API -->|"TLS (PostgreSQL)"| n_PostgreSQL
+```
 <!-- sdlc:auto:end topology -->
