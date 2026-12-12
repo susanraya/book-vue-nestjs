@@ -57,7 +57,7 @@ const nowTime = () => {
 const fetchShelves = async () => {
   status.value = "loading";
   const { data, error } = await api.GET("/shelves");
-  if (error || !data) {
+  if (error || !data || !Array.isArray(data)) {
     status.value = "error";
     return;
   }

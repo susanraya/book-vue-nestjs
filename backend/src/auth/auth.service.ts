@@ -29,6 +29,13 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const BCRYPT_ROUNDS = 10;
 const DEFAULT_SESSION_TIMEOUT_MINUTES = 30;
 
+// AC-002 requires the signup conflict to say "already registered"; AC-005/NFR-003 require
+// the sign-in failure to name neither field. These wordings are specific to the rejection
+// message shown to the person, so they are kept here rather than on the shared ErrorDto
+// constants (which other call sites may still use for their own wording).
+const EMAIL_ALREADY_REGISTERED_MESSAGE = "This email address is already registered.";
+const GENERIC_SIGNIN_FAILURE_MESSAGE = "We could not sign you in. Please try again.";
+
 /** How long a session stays valid after it is opened (NFR-002), in minutes. */
 export function sessionTimeoutMinutes(env: NodeJS.ProcessEnv = process.env): number {
   const parsed = Number(env.SESSION_TIMEOUT_MINUTES);
@@ -63,7 +70,7 @@ export class AuthService {
     if (existing.length > 0) {
       throw new ConflictException({
         code: EMAIL_ALREADY_REGISTERED.code,
-        message: EMAIL_ALREADY_REGISTERED.message,
+        message: EMAIL_ALREADY_REGISTERED_MESSAGE,
       });
     }
 
@@ -106,7 +113,7 @@ export class AuthService {
     if (!account || !passwordMatches) {
       throw new UnauthorizedException({
         code: INVALID_CREDENTIALS.code,
-        message: INVALID_CREDENTIALS.message,
+        message: GENERIC_SIGNIN_FAILURE_MESSAGE,
       });
     }
 

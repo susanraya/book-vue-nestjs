@@ -4,7 +4,7 @@
  * Every handler is a stub returning a placeholder. The shape comes from the approved
  * API spec; the behaviour does not exist yet.
  */
-import { Body, Controller, Get, Post, Req, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Post, Req, UseGuards } from "@nestjs/common";
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -60,6 +60,7 @@ export class AuthController {
     type: ErrorDto,
     description: "The email or password is missing or the email is malformed.",
   })
+  @HttpCode(200)
   @Post("/auth/login")
   postAuthLogin(@Body() body: LoginDto): Promise<LoginResponseDto> {
     return this.authService.login(body);

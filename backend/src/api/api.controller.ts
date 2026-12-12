@@ -2,28 +2,42 @@
  * Handlers for API.
  *
  * Endpoints the approved API spec declares without naming a component that owns them.
- *
- * Every handler is a stub returning a placeholder. The shape comes from the approved
- * API spec; the behaviour does not exist yet.
  */
-import { Controller, Delete, Get, Post, Req, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Req,
+  UseGuards,
+} from "@nestjs/common";
 import {
   ApiBearerAuth,
+  ApiCreatedResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
+  ApiNotFoundResponse,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 
+import { BookDto } from "../books/dto/book.dto";
 import { AuthenticatedRequest, extractBearerToken, SessionGuard } from "../auth/session.guard";
 import { SessionService } from "../auth/session.service";
 import { ErrorDto } from "../errors";
-import { notImplemented } from "../stubs";
+import { AddBookDto } from "./dto/add-book.dto";
 import { LogoutResponseDto } from "./dto/logout-response.dto";
+import { ShelfBooksService } from "./shelf-books.service";
 
 @Controller()
 export class ApiController {
-  constructor(private readonly sessionService: SessionService) {}
+  constructor(
+    private readonly sessionService: SessionService,
+    private readonly shelfBooksService: ShelfBooksService,
+  ) {}
 
   /** Revoke the current session on the server. */
   @ApiOperation({
@@ -37,19 +51,10 @@ export class ApiController {
     description: "No valid session token was presented.",
   })
   @UseGuards(SessionGuard)
+  @HttpCode(200)
   @Post("/auth/logout")
   postAuthLogout(@Req() request: AuthenticatedRequest): Promise<LogoutResponseDto> {
     return this.sessionService.revoke(extractBearerToken(request));
-  }
-
-  /** List the signed-in person's shelves. */
-  @ApiOperation({
-    operationId: "get_shelves",
-    summary: "List the signed-in person's shelves.",
-  })
-  @Get("/shelves")
-  getShelves(): Record<string, string> {
-    return notImplemented("GET /shelves");
   }
 
   /** Delete a shelf and cascade-remove its books. Not-found if not owned. */
@@ -61,9 +66,24 @@ export class ApiController {
     name: "shelfId",
     type: String,
   })
+  @ApiBearerAuth()
+  @ApiOkResponse({ description: "The shelf was deleted." })
+  @ApiNotFoundResponse({
+    type: ErrorDto,
+    description: "No shelf with this id exists for the signed-in person.",
+  })
+  @ApiUnauthorizedResponse({
+    type: ErrorDto,
+    description: "No valid session token was presented.",
+  })
+  @UseGuards(SessionGuard)
+  @HttpCode(200)
   @Delete("/shelves/:shelfId")
-  deleteShelvesByShelfid(): Record<string, string> {
-    return notImplemented("DELETE /shelves/{shelfId}");
+  deleteShelvesByShelfid(
+    @Req() request: AuthenticatedRequest,
+    @Param("shelfId") shelfId: string,
+  ): Promise<void> {
+    return this.shelfBooksService.remove(request.user.id, shelfId);
   }
 
   /** List a shelf's books newest-first with title, author and read status. */
@@ -75,9 +95,23 @@ export class ApiController {
     name: "shelfId",
     type: String,
   })
+  @ApiBearerAuth()
+  @ApiOkResponse({ type: BookDto, isArray: true })
+  @ApiNotFoundResponse({
+    type: ErrorDto,
+    description: "No shelf with this id exists for the signed-in person.",
+  })
+  @ApiUnauthorizedResponse({
+    type: ErrorDto,
+    description: "No valid session token was presented.",
+  })
+  @UseGuards(SessionGuard)
   @Get("/shelves/:shelfId/books")
-  getShelvesByShelfidBooks(): Record<string, string> {
-    return notImplemented("GET /shelves/{shelfId}/books");
+  getShelvesByShelfidBooks(
+    @Req() request: AuthenticatedRequest,
+    @Param("shelfId") shelfId: string,
+  ): Promise<BookDto[]> {
+    return this.shelfBooksService.list(request.user.id, shelfId);
   }
 
   /** Add a book; title and author required, max 255 chars. Rejects when the shelf is full. */
@@ -90,8 +124,23 @@ export class ApiController {
     name: "shelfId",
     type: String,
   })
+  @ApiBearerAuth()
+  @ApiCreatedResponse({ type: BookDto })
+  @ApiNotFoundResponse({
+    type: ErrorDto,
+    description: "No shelf with this id exists for the signed-in person.",
+  })
+  @ApiUnauthorizedResponse({
+    type: ErrorDto,
+    description: "No valid session token was presented.",
+  })
+  @UseGuards(SessionGuard)
   @Post("/shelves/:shelfId/books")
-  postShelvesByShelfidBooks(): Record<string, string> {
-    return notImplemented("POST /shelves/{shelfId}/books");
+  postShelvesByShelfidBooks(
+    @Req() request: AuthenticatedRequest,
+    @Param("shelfId") shelfId: string,
+    @Body() body: AddBookDto,
+  ): Promise<BookDto> {
+    return this.shelfBooksService.add(request.user.id, shelfId, body);
   }
 }
