@@ -5,9 +5,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { routes } from "@/App.vue";
 
 const postMock = vi.fn();
+const getMock = vi.fn();
 
 vi.mock("@/api/client", () => ({
   api: {
+    GET: (...args: unknown[]) => getMock(...args),
     POST: (...args: unknown[]) => postMock(...args),
   },
 }));
@@ -28,12 +30,15 @@ async function mountShelves() {
   await router.isReady();
   const { default: Shelves } = await import("@/screens/Shelves.vue");
   const wrapper = mount(Shelves, { global: { plugins: [router] } });
+  await flushPromises();
   return { wrapper, router };
 }
 
 describe("Shelves - sign out", () => {
   beforeEach(() => {
     postMock.mockReset();
+    getMock.mockReset();
+    getMock.mockResolvedValue({ data: [], error: undefined, response: { status: 200 } });
     clearSessionTokenMock.mockReset();
   });
 
@@ -72,6 +77,8 @@ describe("Shelves - sign out", () => {
 describe("Shelves - create shelf", () => {
   beforeEach(() => {
     postMock.mockReset();
+    getMock.mockReset();
+    getMock.mockResolvedValue({ data: [], error: undefined, response: { status: 200 } });
     clearSessionTokenMock.mockReset();
   });
 
@@ -138,5 +145,40 @@ describe("Shelves - create shelf", () => {
 
     expect(postMock).not.toHaveBeenCalled();
     expect(wrapper.text()).toContain("Shelf names stop at 100 characters. This one is 101.");
+  });
+});
+
+describe("Shelves - list my shelves", () => {
+  beforeEach(() => {
+    postMock.mockReset();
+    getMock.mockReset();
+    clearSessionTokenMock.mockReset();
+  });
+
+  it("[AC-013] lists only the signed-in person's own shelves by name", async () => {
+    getMock.mockResolvedValue({
+      data: [
+        { id: "shf_1", name: "To read" },
+        { id: "shf_2", name: "Finished 2026" },
+      ],
+      error: undefined,
+      response: { status: 200 },
+    });
+
+    const { wrapper } = await mountShelves();
+
+    expect(getMock).toHaveBeenCalledWith("/shelves");
+    expect(wrapper.text()).toContain("To read");
+    expect(wrapper.text()).toContain("Finished 2026");
+  });
+
+  it("[AC-014] shows an empty state inviting me to create a shelf when I have none", async () => {
+    getMock.mockResolvedValue({ data: [], error: undefined, response: { status: 200 } });
+
+    const { wrapper } = await mountShelves();
+
+    expect(wrapper.text()).toContain("No shelves yet");
+    expect(wrapper.text()).toContain("Name your first one above and it appears here.");
+    expect(wrapper.findAll("li").length).toBe(0);
   });
 });

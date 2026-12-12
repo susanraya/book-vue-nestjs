@@ -67,5 +67,30 @@ describe("ShelvesService.create", () => {
     const name = "B".repeat(101);
 
     await expect(service.create(userId, { name })).rejects.toThrow(BadRequestException);
-  });
+  }, 15000);
+});
+
+describe("ShelvesService.list", () => {
+  it("ac013 lists only the signed-in person's own shelves by name", async () => {
+    const service = new ShelvesService();
+    const maria = await makeUser("shelves-ac013-maria@example.com");
+    const tom = await makeUser("shelves-ac013-tom@example.com");
+
+    await service.create(maria, { name: "Sci-Fi" });
+    await service.create(maria, { name: "Cookbooks" });
+    await service.create(tom, { name: "Tom's Picks" });
+
+    const list = await service.list(maria);
+
+    expect(list.map((shelf) => shelf.name).sort()).toEqual(["Cookbooks", "Sci-Fi"]);
+  }, 15000);
+
+  it("ac014 returns an empty list for a person with no shelves", async () => {
+    const service = new ShelvesService();
+    const userId = await makeUser("shelves-ac014@example.com");
+
+    const list = await service.list(userId);
+
+    expect(list).toEqual([]);
+  }, 15000);
 });

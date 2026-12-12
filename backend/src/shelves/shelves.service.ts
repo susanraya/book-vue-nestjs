@@ -2,7 +2,7 @@
  * Business logic for Shelves (AC-010, AC-011, AC-012).
  */
 import { BadRequestException, ConflictException, Injectable } from "@nestjs/common";
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 
 import { db } from "../db";
@@ -49,5 +49,17 @@ export class ShelvesService {
     await database.insert(shelves).values({ id, name, userId, createdAt: new Date() });
 
     return { id, name };
+  }
+
+  /** Lists the signed-in person's own shelves by name (AC-013, AC-014). */
+  async list(userId: string): Promise<ShelfDto[]> {
+    const database = await db();
+    const rows = await database
+      .select()
+      .from(shelves)
+      .where(eq(shelves.userId, userId))
+      .orderBy(asc(shelves.createdAt));
+
+    return rows.map((row) => ({ id: row.id, name: row.name }));
   }
 }

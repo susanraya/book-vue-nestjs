@@ -95,7 +95,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the signed-in person's shelves. */
+        /** List the signed-in person's own shelves by name. */
         get: operations["get_shelves"];
         put?: never;
         /** Create a shelf; name max 100 chars, unique per person. */
@@ -412,7 +412,18 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ShelfDto"][];
+                };
+            };
+            /** @description A valid session is required to access this resource. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
             };
         };
     };

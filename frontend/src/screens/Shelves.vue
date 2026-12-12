@@ -34,48 +34,48 @@ const surface = {
 };
 const ring = { "--tw-ring-color": brand.accentColor };
 
-let nextId = 7;
-const shelves = ref([
-  { id: "shf_6", name: "To read", books: 14, created_at: "2026-11-28", enter: false },
-  { id: "shf_5", name: "Lent to Marta", books: 4, created_at: "2026-09-21", enter: false },
-  { id: "shf_4", name: "Poetry, slow reads", books: 6, created_at: "2026-08-02", enter: false },
-  { id: "shf_3", name: "Danish crime fiction", books: 9, created_at: "2026-03-03", enter: false },
-  { id: "shf_2", name: "Finished 2026", books: 37, created_at: "2026-01-12", enter: false },
-  {
-    id: "shf_1",
-    name: "Architecture and cities",
-    books: 22,
-    created_at: "2025-06-07",
-    enter: false,
-  },
-]);
+let nextId = 1;
+// [AC-013][AC-014] The list starts empty and is filled only from the signed-in
+// person's own shelves, fetched from the API below.
+const shelves = ref([]);
 
 const status = ref("loading");
-const syncedAt = ref("09:41");
-const syncTries = ref(0);
-const SYNC_TIMES = ["12:06", "12:18", "12:27", "12:35"];
+const syncedAt = ref("");
 const timers = [];
 const after = (ms, fn) => {
   timers.push(setTimeout(fn, ms));
 };
 onUnmounted(() => timers.forEach(clearTimeout));
-onMounted(() =>
-  after(650, () => {
-    status.value = "ready";
-  }),
-);
+
+const nowTime = () => {
+  const d = new Date();
+  return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+};
+
+// [AC-013][AC-014] Loads only the signed-in person's own shelves; no other
+// person's shelves ever appear because the API returns only the caller's own.
+const fetchShelves = async () => {
+  status.value = "loading";
+  const { data, error } = await api.GET("/shelves");
+  if (error || !data) {
+    status.value = "error";
+    return;
+  }
+  shelves.value = data.map((s) => ({
+    id: s.id,
+    name: s.name,
+    books: 0,
+    created_at: todayIso(),
+    enter: false,
+  }));
+  syncedAt.value = nowTime();
+  status.value = "ready";
+};
+
+onMounted(fetchShelves);
 
 const sync = () => {
-  status.value = "loading";
-  syncTries.value += 1;
-  after(700, () => {
-    if (syncTries.value === 1) {
-      status.value = "error";
-    } else {
-      status.value = "ready";
-      syncedAt.value = SYNC_TIMES[Math.min(syncTries.value - 2, SYNC_TIMES.length - 1)];
-    }
-  });
+  fetchShelves();
 };
 
 const query = ref("");

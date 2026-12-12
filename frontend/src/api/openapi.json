@@ -199,12 +199,37 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ShelfDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A valid session is required to access this resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
           }
         },
-        "summary": "List the signed-in person's shelves.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the signed-in person's own shelves by name.",
         "tags": [
-          "Api"
+          "Shelves"
         ]
       },
       "post": {

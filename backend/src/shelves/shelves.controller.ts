@@ -1,13 +1,15 @@
 /**
  * Handlers for Shelves.
  */
-import { Body, Controller, Post, Req, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Post, Req, UseGuards } from "@nestjs/common";
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
   ApiConflictResponse,
   ApiCreatedResponse,
+  ApiOkResponse,
   ApiOperation,
+  ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 
 import { AuthenticatedRequest, SessionGuard } from "../auth/session.guard";
@@ -39,5 +41,22 @@ export class ShelvesController {
     @Body() body: CreateShelfDto,
   ): Promise<ShelfDto> {
     return this.shelvesService.create(request.user.id, body);
+  }
+
+  /** List the signed-in person's own shelves by name. */
+  @ApiOperation({
+    operationId: "get_shelves",
+    summary: "List the signed-in person's own shelves by name.",
+  })
+  @ApiBearerAuth()
+  @ApiOkResponse({ type: ShelfDto, isArray: true })
+  @ApiUnauthorizedResponse({
+    type: ErrorDto,
+    description: "A valid session is required to access this resource.",
+  })
+  @UseGuards(SessionGuard)
+  @Get("/shelves")
+  getShelves(@Req() request: AuthenticatedRequest): Promise<ShelfDto[]> {
+    return this.shelvesService.list(request.user.id);
   }
 }
