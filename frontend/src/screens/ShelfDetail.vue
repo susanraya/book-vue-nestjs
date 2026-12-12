@@ -107,6 +107,8 @@ const edit = reactive({ title: "", author: "", errorTitle: "", errorAuthor: "" }
 const move = reactive({ target: "", error: "" });
 const togglingId = ref(null);
 const toggleErrors = reactive({});
+const removingId = ref(null);
+const removeErrors = reactive({});
 let timer = null;
 
 const readCount = computed(() => books.value.filter((b) => b.is_read).length);
@@ -234,18 +236,27 @@ async function toggleRead(b) {
   }
 }
 
-function removeBook(b) {
-  const index = books.value.findIndex((x) => x.id === b.id);
-  const copy = { ...b };
-  books.value.splice(index, 1);
-  notice.value = {
-    text: `Removed “${copy.title}” from ${shelf.name}.`,
-    undo: () => {
-      books.value.splice(index, 0, copy);
-      notice.value = { text: `“${copy.title}” is back on the shelf.`, undo: null };
-    },
-  };
-  closePanel();
+// [AC-031] Deletes the book through the API and only takes it off the shelf
+// once the server confirms it is gone.
+async function removeBook(b) {
+  if (removingId.value) return;
+  removingId.value = b.id;
+  delete removeErrors[b.id];
+  try {
+    const { error } = await api.DELETE("/books/{bookId}", {
+      params: { path: { bookId: b.id } },
+    });
+    if (error) {
+      removeErrors[b.id] = `“${b.title}” could not be removed. Try again.`;
+      return;
+    }
+    const index = books.value.findIndex((x) => x.id === b.id);
+    if (index !== -1) books.value.splice(index, 1);
+    notice.value = { text: `Removed “${b.title}” from ${shelf.name}.`, undo: null };
+    closePanel();
+  } finally {
+    removingId.value = null;
+  }
 }
 
 function refresh() {
@@ -824,7 +835,7 @@ onUnmounted(() => {
                       </p>
                       <span class="flex items-center gap-2">
                         <Button
-                          class="min-h-[44px] px-4 text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                          class="min-h-[44px] px-4 text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50"
                           :style="{
                             ...pill,
                             ...focusRing,
@@ -832,23 +843,36 @@ onUnmounted(() => {
                             color: brand.neutralColor,
                             border: `1px solid ${line}`,
                           }"
+                          :disabled="removingId === b.id"
                           @click="closePanel"
                         >
                           Keep it
                         </Button>
                         <Button
-                          class="min-h-[44px] px-5 text-[14px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                          class="min-h-[44px] px-5 text-[14px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50"
                           :style="{
                             ...pill,
                             ...focusRing,
                             backgroundColor: brand.primaryColor,
                             color: '#ffffff',
                           }"
+                          :disabled="removingId === b.id"
                           @click="removeBook(b)"
                         >
-                          <IconTrash class="mr-2 inline h-4 w-4" aria-hidden="true" />Remove book
+                          <IconTrash class="mr-2 inline h-4 w-4" aria-hidden="true" />{{
+                            removingId === b.id ? "Removing..." : "Remove book"
+                          }}
                         </Button>
                       </span>
+                      <p
+                        v-if="removeErrors[b.id]"
+                        role="alert"
+                        class="flex w-full items-start gap-2 text-[13px]"
+                        :style="{ color: brand.accentColor }"
+                      >
+                        <IconAlertCircle class="mt-[2px] h-4 w-4 shrink-0" aria-hidden="true" />
+                        {{ removeErrors[b.id] }}
+                      </p>
                     </div>
                   </div>
                 </Transition>

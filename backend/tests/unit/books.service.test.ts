@@ -1,4 +1,5 @@
 import { NotFoundException } from "@nestjs/common";
+import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
@@ -88,5 +89,41 @@ describe("BooksService.update", () => {
     await expect(service.update(userId, randomUUID(), { read: true })).rejects.toThrow(
       NotFoundException,
     );
+  }, 15000);
+});
+
+describe("BooksService.remove", () => {
+  it("ac031 deletes a book owned by the signed-in person", async () => {
+    const service = new BooksService();
+    const userId = await makeUser("books-ac031@example.com");
+    const shelf = await new ShelvesService().create(userId, { name: "To Read" });
+    const bookId = await makeBook(userId, shelf.id, "Dune", "Frank Herbert", false);
+
+    await service.remove(userId, bookId);
+
+    const database = await db();
+    const remaining = await database.select().from(books).where(eq(books.id, bookId));
+    expect(remaining).toHaveLength(0);
+  }, 15000);
+
+  it("ac031 rejects deleting a book not owned by the signed-in person", async () => {
+    const service = new BooksService();
+    const owner = await makeUser("books-ac031b-owner@example.com");
+    const other = await makeUser("books-ac031b-other@example.com");
+    const shelf = await new ShelvesService().create(owner, { name: "Bob's Shelf" });
+    const bookId = await makeBook(owner, shelf.id, "Moby Dick", "Herman Melville", false);
+
+    await expect(service.remove(other, bookId)).rejects.toThrow(NotFoundException);
+
+    const database = await db();
+    const remaining = await database.select().from(books).where(eq(books.id, bookId));
+    expect(remaining).toHaveLength(1);
+  }, 15000);
+
+  it("ac031 rejects deleting an unknown book id with not found", async () => {
+    const service = new BooksService();
+    const userId = await makeUser("books-ac031c@example.com");
+
+    await expect(service.remove(userId, randomUUID())).rejects.toThrow(NotFoundException);
   }, 15000);
 });

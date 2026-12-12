@@ -94,18 +94,4 @@ export class ApiController {
   postShelvesByShelfidBooks(): Record<string, string> {
     return notImplemented("POST /shelves/{shelfId}/books");
   }
-
-  /** Delete a book. Not-found if not owned. */
-  @ApiOperation({
-    operationId: "delete_books_by_bookid",
-    summary: "Delete a book. Not-found if not owned.",
-  })
-  @ApiParam({
-    name: "bookId",
-    type: String,
-  })
-  @Delete("/books/:bookId")
-  deleteBooksByBookid(): Record<string, string> {
-    return notImplemented("DELETE /books/{bookId}");
-  }
 }

@@ -622,11 +622,21 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
+            /** @description The book was deleted. */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description No book with this id exists for the signed-in person. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
             };
         };
     };

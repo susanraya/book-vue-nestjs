@@ -144,3 +144,57 @@ describe("ShelfDetail - toggle read status", () => {
     expect(wrapper.text()).toContain("“The Bee Sting” could not be updated. Try again.");
   });
 });
+
+describe("ShelfDetail - delete a book", () => {
+  beforeEach(() => {
+    getMock.mockReset();
+    postMock.mockReset();
+    patchMock.mockReset();
+    deleteMock.mockReset();
+  });
+
+  it("[AC-031] removes the book from the shelf once the server confirms it is deleted", async () => {
+    deleteMock.mockResolvedValue({ data: undefined, error: undefined, response: { status: 204 } });
+
+    const { wrapper } = await mountShelfDetail();
+
+    const row = wrapper.findAll("li").find((li) => li.text().includes("The Bee Sting"));
+    const removeButton = row?.findAll("button").find((b) => b.text() === "Remove");
+    await removeButton?.trigger("click");
+
+    const dialog = wrapper.find('[aria-label="Remove The Bee Sting"]');
+    expect(dialog.exists()).toBe(true);
+    const confirmButton = dialog.findAll("button").find((b) => b.text().includes("Remove book"));
+    await confirmButton?.trigger("click");
+    await flushPromises();
+
+    expect(deleteMock).toHaveBeenCalledWith("/books/{bookId}", {
+      params: { path: { bookId: "bk_41" } },
+    });
+
+    expect(wrapper.findAll("li").some((li) => li.text().includes("The Bee Sting"))).toBe(false);
+    expect(wrapper.text()).toContain("Removed “The Bee Sting” from Currently reading.");
+  });
+
+  it("[AC-031] shows an error and keeps the book on the shelf when the delete fails", async () => {
+    deleteMock.mockResolvedValue({
+      data: undefined,
+      error: { code: "not_found", message: "No book with this id exists." },
+      response: { status: 404 },
+    });
+
+    const { wrapper } = await mountShelfDetail();
+
+    const row = wrapper.findAll("li").find((li) => li.text().includes("The Bee Sting"));
+    const removeButton = row?.findAll("button").find((b) => b.text() === "Remove");
+    await removeButton?.trigger("click");
+
+    const dialog = wrapper.find('[aria-label="Remove The Bee Sting"]');
+    const confirmButton = dialog.findAll("button").find((b) => b.text().includes("Remove book"));
+    await confirmButton?.trigger("click");
+    await flushPromises();
+
+    expect(wrapper.findAll("li").some((li) => li.text().includes("The Bee Sting"))).toBe(true);
+    expect(wrapper.text()).toContain("“The Bee Sting” could not be removed. Try again.");
+  });
+});

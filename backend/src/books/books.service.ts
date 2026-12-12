@@ -62,4 +62,25 @@ export class BooksService {
       readDate,
     };
   }
+
+  /**
+   * Deletes a book owned by the signed-in person (AC-031). Rejects a book id not
+   * owned by them with a not-found error.
+   */
+  async remove(userId: string, bookId: string): Promise<void> {
+    const database = await db();
+    const existing = await database
+      .select()
+      .from(books)
+      .where(and(eq(books.id, bookId), eq(books.userId, userId)))
+      .limit(1);
+    if (existing.length === 0) {
+      throw new NotFoundException({
+        code: BOOK_NOT_FOUND.code,
+        message: BOOK_NOT_FOUND.message,
+      });
+    }
+
+    await database.delete(books).where(eq(books.id, bookId));
+  }
 }
