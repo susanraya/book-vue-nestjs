@@ -149,6 +149,7 @@ const createShelf = async () => {
 const editingId = ref(null);
 const editName = ref("");
 const editError = ref("");
+const renaming = ref(false);
 const startRename = (s) => {
   confirmId.value = null;
   editingId.value = s.id;
@@ -159,7 +160,10 @@ const cancelRename = () => {
   editingId.value = null;
   editError.value = "";
 };
-const saveRename = (s) => {
+// [AC-015][AC-016][AC-017] Renames a shelf through the API: validates the name
+// client-side first, then relies on the server's own rules for the final say
+// (another tab could have taken the name meanwhile).
+const saveRename = async (s) => {
   const name = editName.value.trim();
   if (!name) {
     editError.value = "A shelf needs a name. Type one, or cancel.";
@@ -173,14 +177,34 @@ const saveRename = (s) => {
     editError.value = "That name is taken by another of your shelves.";
     return;
   }
-  const was = s.name;
-  s.name = name;
-  editingId.value = null;
   editError.value = "";
-  flash.value = 'Renamed "' + was + '" to "' + name + '".';
-  after(5000, () => {
-    flash.value = "";
-  });
+  renaming.value = true;
+  try {
+    const { data, error, response } = await api.PATCH("/shelves/{shelfId}", {
+      params: { path: { shelfId: s.id } },
+      body: { name },
+    });
+    if (error || !data) {
+      if (response?.status === 409) {
+        editError.value = "That name is taken by another of your shelves.";
+      } else if (response?.status === 400) {
+        editError.value = error?.message || "A shelf needs a name. Type one, or cancel.";
+      } else {
+        editError.value = error?.message || "The shelf could not be renamed. Try again.";
+      }
+      return;
+    }
+    const was = s.name;
+    s.name = data.name ?? name;
+    editingId.value = null;
+    editError.value = "";
+    flash.value = 'Renamed "' + was + '" to "' + s.name + '".';
+    after(5000, () => {
+      flash.value = "";
+    });
+  } finally {
+    renaming.value = false;
+  }
 };
 
 const confirmId = ref(null);
@@ -552,11 +576,12 @@ const signOut = async () => {
             </p>
             <div class="mt-[12px] flex gap-[8px]">
               <Button
+                :disabled="renaming"
                 class="min-h-[44px] rounded-full border-0 px-[20px] text-[13px] font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
                 :style="{ backgroundColor: brand.accentColor, ...ring }"
                 @click="saveRename(s)"
               >
-                Save name
+                {{ renaming ? "Saving..." : "Save name" }}
               </Button>
               <Button
                 class="min-h-[44px] rounded-full border-0 px-[20px] text-[13px] font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"

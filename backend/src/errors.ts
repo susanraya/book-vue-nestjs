@@ -38,6 +38,12 @@ export const SHELF_NAME_TAKEN = {
   message: "A shelf with this name already exists.",
 };
 
+export const SHELF_NOT_FOUND = {
+  status: 404,
+  code: "SHELF_NOT_FOUND",
+  message: "No shelf with this id exists for the signed-in person.",
+};
+
 export const UNAUTHORIZED = {
   status: 401,
   code: "UNAUTHORIZED",

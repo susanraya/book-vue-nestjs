@@ -28,3 +28,17 @@ describe("ShelvesController.getShelves", () => {
     expect(result).toEqual([]);
   });
 });
+
+describe("ShelvesController.patchShelvesShelfId", () => {
+  it("ac015 returns the shelf the service renames for the signed-in person", async () => {
+    const rename = vi.fn().mockResolvedValue({ id: "shelf-1", name: "Favourites" });
+    const controller = new ShelvesController({ rename } as unknown as ShelvesService);
+
+    const result = await controller.patchShelvesShelfId(makeRequest("user-1"), "shelf-1", {
+      name: "Favourites",
+    });
+
+    expect(rename).toHaveBeenCalledWith("user-1", "shelf-1", { name: "Favourites" });
+    expect(result).toEqual({ id: "shelf-1", name: "Favourites" });
+  });
+});

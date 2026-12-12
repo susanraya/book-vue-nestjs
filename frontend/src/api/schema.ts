@@ -121,7 +121,7 @@ export interface paths {
         options?: never;
         head?: never;
         /** Rename a shelf; same name rules. Not-found if not owned. */
-        patch: operations["patch_shelves_by_shelfid"];
+        patch: operations["patch_shelves_shelf_id"];
         trace?: never;
     };
     "/shelves/{shelfId}/books": {
@@ -233,6 +233,13 @@ export interface components {
              */
             id: string;
             /** @description The shelf's name. */
+            name: string;
+        };
+        RenameShelfDto: {
+            /**
+             * @description The shelf's new name, 100 characters or fewer, unique per person.
+             * @example Favourites
+             */
             name: string;
         };
     };
@@ -487,7 +494,7 @@ export interface operations {
             };
         };
     };
-    patch_shelves_by_shelfid: {
+    patch_shelves_shelf_id: {
         parameters: {
             query?: never;
             header?: never;
@@ -496,13 +503,46 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenameShelfDto"];
+            };
+        };
         responses: {
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ShelfDto"];
+                };
+            };
+            /** @description The name is missing, empty, or longer than 100 characters. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description No shelf with this id exists for the signed-in person. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description A shelf with this name already exists. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
             };
         };
     };

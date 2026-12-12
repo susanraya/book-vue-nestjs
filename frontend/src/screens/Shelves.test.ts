@@ -6,11 +6,13 @@ import { routes } from "@/App.vue";
 
 const postMock = vi.fn();
 const getMock = vi.fn();
+const patchMock = vi.fn();
 
 vi.mock("@/api/client", () => ({
   api: {
     GET: (...args: unknown[]) => getMock(...args),
     POST: (...args: unknown[]) => postMock(...args),
+    PATCH: (...args: unknown[]) => patchMock(...args),
   },
 }));
 
@@ -38,6 +40,7 @@ describe("Shelves - sign out", () => {
   beforeEach(() => {
     postMock.mockReset();
     getMock.mockReset();
+    patchMock.mockReset();
     getMock.mockResolvedValue({ data: [], error: undefined, response: { status: 200 } });
     clearSessionTokenMock.mockReset();
   });
@@ -78,6 +81,7 @@ describe("Shelves - create shelf", () => {
   beforeEach(() => {
     postMock.mockReset();
     getMock.mockReset();
+    patchMock.mockReset();
     getMock.mockResolvedValue({ data: [], error: undefined, response: { status: 200 } });
     clearSessionTokenMock.mockReset();
   });
@@ -152,6 +156,7 @@ describe("Shelves - list my shelves", () => {
   beforeEach(() => {
     postMock.mockReset();
     getMock.mockReset();
+    patchMock.mockReset();
     clearSessionTokenMock.mockReset();
   });
 
@@ -180,5 +185,116 @@ describe("Shelves - list my shelves", () => {
     expect(wrapper.text()).toContain("No shelves yet");
     expect(wrapper.text()).toContain("Name your first one above and it appears here.");
     expect(wrapper.findAll("li").length).toBe(0);
+  });
+});
+
+describe("Shelves - rename shelf", () => {
+  beforeEach(() => {
+    postMock.mockReset();
+    getMock.mockReset();
+    patchMock.mockReset();
+    clearSessionTokenMock.mockReset();
+    getMock.mockResolvedValue({
+      data: [
+        { id: "shf_1", name: "To read" },
+        { id: "shf_2", name: "Favourites" },
+      ],
+      error: undefined,
+      response: { status: 200 },
+    });
+  });
+
+  async function openRename(wrapper: Awaited<ReturnType<typeof mountShelves>>["wrapper"]) {
+    const renameButton = wrapper
+      .findAll("button")
+      .find((b) => b.attributes("aria-label") === "Rename the shelf To read");
+    await renameButton?.trigger("click");
+  }
+
+  it("[AC-015] renames the shelf and shows the updated name in my list", async () => {
+    patchMock.mockResolvedValue({
+      data: { id: "shf_1", name: "Favourites 2" },
+      error: undefined,
+      response: { status: 200 },
+    });
+
+    const { wrapper } = await mountShelves();
+    await openRename(wrapper);
+
+    const input = wrapper.get<HTMLInputElement>("#rename-shf_1");
+    await input.setValue("Favourites 2");
+    const saveButton = wrapper.findAll("button").find((b) => b.text() === "Save name");
+    await saveButton?.trigger("click");
+    await flushPromises();
+
+    expect(patchMock).toHaveBeenCalledWith("/shelves/{shelfId}", {
+      params: { path: { shelfId: "shf_1" } },
+      body: { name: "Favourites 2" },
+    });
+    expect(wrapper.text()).toContain('Renamed "To read" to "Favourites 2".');
+    expect(wrapper.text()).toContain("Favourites 2");
+  });
+
+  it("[AC-016] shows the taken-name message when another shelf already has that name", async () => {
+    const { wrapper } = await mountShelves();
+    await openRename(wrapper);
+
+    const input = wrapper.get<HTMLInputElement>("#rename-shf_1");
+    await input.setValue("Favourites");
+    const saveButton = wrapper.findAll("button").find((b) => b.text() === "Save name");
+    await saveButton?.trigger("click");
+    await flushPromises();
+
+    expect(patchMock).not.toHaveBeenCalled();
+    expect(wrapper.text()).toContain("That name is taken by another of your shelves.");
+  });
+
+  it("[AC-016] shows the taken-name message when the server rejects the rename as a duplicate", async () => {
+    patchMock.mockResolvedValue({
+      data: undefined,
+      error: { code: "SHELF_NAME_TAKEN", message: "A shelf with this name already exists." },
+      response: { status: 409 },
+    });
+
+    const { wrapper } = await mountShelves();
+    await openRename(wrapper);
+
+    const input = wrapper.get<HTMLInputElement>("#rename-shf_1");
+    await input.setValue("Something new");
+    const saveButton = wrapper.findAll("button").find((b) => b.text() === "Save name");
+    await saveButton?.trigger("click");
+    await flushPromises();
+
+    expect(patchMock).toHaveBeenCalled();
+    expect(wrapper.text()).toContain("That name is taken by another of your shelves.");
+  });
+
+  it("[AC-017] shows a validation message for an empty name and does not call the API", async () => {
+    const { wrapper } = await mountShelves();
+    await openRename(wrapper);
+
+    const input = wrapper.get<HTMLInputElement>("#rename-shf_1");
+    await input.setValue("");
+    const saveButton = wrapper.findAll("button").find((b) => b.text() === "Save name");
+    await saveButton?.trigger("click");
+    await flushPromises();
+
+    expect(patchMock).not.toHaveBeenCalled();
+    expect(wrapper.text()).toContain("A shelf needs a name. Type one, or cancel.");
+  });
+
+  it("[AC-017] shows a validation message for a name longer than 100 characters", async () => {
+    const { wrapper } = await mountShelves();
+    await openRename(wrapper);
+
+    const longName = "a".repeat(101);
+    const input = wrapper.get<HTMLInputElement>("#rename-shf_1");
+    await input.setValue(longName);
+    const saveButton = wrapper.findAll("button").find((b) => b.text() === "Save name");
+    await saveButton?.trigger("click");
+    await flushPromises();
+
+    expect(patchMock).not.toHaveBeenCalled();
+    expect(wrapper.text()).toContain("Shelf names stop at 100 characters. This one is 101.");
   });
 });

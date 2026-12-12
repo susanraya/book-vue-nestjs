@@ -289,28 +289,6 @@
       }
     },
     "/shelves/{shelfId}": {
-      "patch": {
-        "operationId": "patch_shelves_by_shelfid",
-        "parameters": [
-          {
-            "name": "shelfId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "summary": "Rename a shelf; same name rules. Not-found if not owned.",
-        "tags": [
-          "Api"
-        ]
-      },
       "delete": {
         "operationId": "delete_shelves_by_shelfid",
         "parameters": [
@@ -331,6 +309,80 @@
         "summary": "Delete a shelf and cascade-remove its books. Not-found if not owned.",
         "tags": [
           "Api"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_shelves_shelf_id",
+        "parameters": [
+          {
+            "name": "shelfId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameShelfDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShelfDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The name is missing, empty, or longer than 100 characters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No shelf with this id exists for the signed-in person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A shelf with this name already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename a shelf; same name rules. Not-found if not owned.",
+        "tags": [
+          "Shelves"
         ]
       }
     },
@@ -591,6 +643,19 @@
         },
         "required": [
           "id",
+          "name"
+        ]
+      },
+      "RenameShelfDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The shelf's new name, 100 characters or fewer, unique per person.",
+            "example": "Favourites"
+          }
+        },
+        "required": [
           "name"
         ]
       }

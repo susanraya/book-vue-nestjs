@@ -52,20 +52,6 @@ export class ApiController {
     return notImplemented("GET /shelves");
   }
 
-  /** Rename a shelf; same name rules. Not-found if not owned. */
-  @ApiOperation({
-    operationId: "patch_shelves_by_shelfid",
-    summary: "Rename a shelf; same name rules. Not-found if not owned.",
-  })
-  @ApiParam({
-    name: "shelfId",
-    type: String,
-  })
-  @Patch("/shelves/:shelfId")
-  patchShelvesByShelfid(): Record<string, string> {
-    return notImplemented("PATCH /shelves/{shelfId}");
-  }
-
   /** Delete a shelf and cascade-remove its books. Not-found if not owned. */
   @ApiOperation({
     operationId: "delete_shelves_by_shelfid",
