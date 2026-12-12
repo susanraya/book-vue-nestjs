@@ -219,6 +219,22 @@ export interface components {
             /** @description Confirms the session has been revoked. */
             success: boolean;
         };
+        CreateShelfDto: {
+            /**
+             * @description The shelf's name, 100 characters or fewer, unique per person.
+             * @example To Read
+             */
+            name: string;
+        };
+        ShelfDto: {
+            /**
+             * Format: uuid
+             * @description The shelf's unique identifier.
+             */
+            id: string;
+            /** @description The shelf's name. */
+            name: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -407,13 +423,37 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateShelfDto"];
+            };
+        };
         responses: {
             201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ShelfDto"];
+                };
+            };
+            /** @description The name is missing, empty, or longer than 100 characters. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
+            };
+            /** @description A shelf with this name already exists. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
             };
         };
     };

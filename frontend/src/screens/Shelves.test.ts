@@ -68,3 +68,75 @@ describe("Shelves - sign out", () => {
     expect(router.currentRoute.value.path).toBe("/sign-in");
   });
 });
+
+describe("Shelves - create shelf", () => {
+  beforeEach(() => {
+    postMock.mockReset();
+    clearSessionTokenMock.mockReset();
+  });
+
+  it("[AC-010] creates a shelf and adds it to the list", async () => {
+    postMock.mockResolvedValue({
+      data: { id: "shf_new", name: "Summer Reading" },
+      error: undefined,
+      response: { status: 201 },
+    });
+
+    const { wrapper } = await mountShelves();
+
+    const input = wrapper.get<HTMLInputElement>("#shelf-name");
+    await input.setValue("Summer Reading");
+    await wrapper.get("form").trigger("submit.prevent");
+    await flushPromises();
+
+    expect(postMock).toHaveBeenCalledWith("/shelves", { body: { name: "Summer Reading" } });
+    expect(wrapper.text()).toContain('Shelf "Summer Reading" created. It holds no books yet.');
+    expect(wrapper.text()).toContain("Summer Reading");
+    expect(input.element.value).toBe("");
+  });
+
+  it("[AC-011] shows the taken-name message and does not create the shelf", async () => {
+    postMock.mockResolvedValue({
+      data: undefined,
+      error: { code: "SHELF_NAME_TAKEN", message: "A shelf with this name already exists." },
+      response: { status: 409 },
+    });
+
+    const { wrapper } = await mountShelves();
+
+    const input = wrapper.get<HTMLInputElement>("#shelf-name");
+    await input.setValue("Winter Reads");
+    await wrapper.get("form").trigger("submit.prevent");
+    await flushPromises();
+
+    expect(postMock).toHaveBeenCalledWith("/shelves", { body: { name: "Winter Reads" } });
+    expect(wrapper.text()).toContain(
+      'That name is taken. You already have a shelf called "Winter Reads".',
+    );
+  });
+
+  it("[AC-012] shows a validation message for an empty name and does not call the API", async () => {
+    const { wrapper } = await mountShelves();
+
+    await wrapper.get("form").trigger("submit.prevent");
+    await flushPromises();
+
+    expect(postMock).not.toHaveBeenCalled();
+    expect(wrapper.text()).toContain(
+      'Give the shelf a name, for example "Borrowed from the library".',
+    );
+  });
+
+  it("[AC-012] shows a validation message for a name longer than 100 characters", async () => {
+    const { wrapper } = await mountShelves();
+
+    const longName = "a".repeat(101);
+    const input = wrapper.get<HTMLInputElement>("#shelf-name");
+    await input.setValue(longName);
+    await wrapper.get("form").trigger("submit.prevent");
+    await flushPromises();
+
+    expect(postMock).not.toHaveBeenCalled();
+    expect(wrapper.text()).toContain("Shelf names stop at 100 characters. This one is 101.");
+  });
+});

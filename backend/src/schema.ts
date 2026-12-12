@@ -24,3 +24,13 @@ export const sessions = pgTable("sessions", {
   createdAt: timestamp("created_at").notNull(),
   expiresAt: timestamp("expires_at").notNull(),
 });
+
+/** One row per shelf. A person's shelf names are unique to them (AC-011). */
+export const shelves = pgTable("shelves", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id),
+  createdAt: timestamp("created_at").notNull(),
+});

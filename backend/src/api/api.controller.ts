@@ -52,16 +52,6 @@ export class ApiController {
     return notImplemented("GET /shelves");
   }
 
-  /** Create a shelf; name max 100 chars, unique per person. */
-  @ApiOperation({
-    operationId: "post_shelves",
-    summary: "Create a shelf; name max 100 chars, unique per person.",
-  })
-  @Post("/shelves")
-  postShelves(): Record<string, string> {
-    return notImplemented("POST /shelves");
-  }
-
   /** Rename a shelf; same name rules. Not-found if not owned. */
   @ApiOperation({
     operationId: "patch_shelves_by_shelfid",

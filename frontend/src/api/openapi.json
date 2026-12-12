@@ -210,14 +210,56 @@
       "post": {
         "operationId": "post_shelves",
         "parameters": [],
-        "responses": {
-          "201": {
-            "description": ""
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateShelfDto"
+              }
+            }
           }
         },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShelfDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The name is missing, empty, or longer than 100 characters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A shelf with this name already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
         "summary": "Create a shelf; name max 100 chars, unique per person.",
         "tags": [
-          "Api"
+          "Shelves"
         ]
       }
     },
@@ -494,6 +536,37 @@
         },
         "required": [
           "success"
+        ]
+      },
+      "CreateShelfDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The shelf's name, 100 characters or fewer, unique per person.",
+            "example": "To Read"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "ShelfDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The shelf's unique identifier.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "The shelf's name."
+          }
+        },
+        "required": [
+          "id",
+          "name"
         ]
       }
     }

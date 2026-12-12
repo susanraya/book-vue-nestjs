@@ -32,6 +32,12 @@ export const INVALID_CREDENTIALS = {
   message: "The email address or password is incorrect.",
 };
 
+export const SHELF_NAME_TAKEN = {
+  status: 409,
+  code: "SHELF_NAME_TAKEN",
+  message: "A shelf with this name already exists.",
+};
+
 export const UNAUTHORIZED = {
   status: 401,
   code: "UNAUTHORIZED",

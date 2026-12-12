@@ -92,8 +92,11 @@ const taken = (name, skipId) =>
 const newName = ref("");
 const createError = ref("");
 const flash = ref("");
+const creating = ref(false);
 
-const createShelf = () => {
+const todayIso = () => new Date().toISOString().slice(0, 10);
+
+const createShelf = async () => {
   const name = newName.value.trim();
   if (!name) {
     createError.value = 'Give the shelf a name, for example "Borrowed from the library".';
@@ -108,16 +111,39 @@ const createShelf = () => {
     return;
   }
   createError.value = "";
-  const shelf = { id: "shf_" + nextId++, name, books: 0, created_at: "2026-12-12", enter: true };
-  shelves.value.unshift(shelf);
-  newName.value = "";
-  flash.value = 'Shelf "' + name + '" created. It holds no books yet.';
-  nextTick(() => {
-    shelf.enter = false;
-  });
-  after(5000, () => {
-    flash.value = "";
-  });
+  creating.value = true;
+  try {
+    const { data, error, response } = await api.POST("/shelves", { body: { name } });
+    if (error || !data) {
+      if (response?.status === 409) {
+        createError.value = 'That name is taken. You already have a shelf called "' + name + '".';
+      } else if (response?.status === 400) {
+        createError.value =
+          error?.message || 'Give the shelf a name, for example "Borrowed from the library".';
+      } else {
+        createError.value = error?.message || "The shelf could not be created. Try again.";
+      }
+      return;
+    }
+    const shelf = {
+      id: data.id ?? "shf_" + nextId++,
+      name: data.name ?? name,
+      books: 0,
+      created_at: todayIso(),
+      enter: true,
+    };
+    shelves.value.unshift(shelf);
+    newName.value = "";
+    flash.value = 'Shelf "' + shelf.name + '" created. It holds no books yet.';
+    nextTick(() => {
+      shelf.enter = false;
+    });
+    after(5000, () => {
+      flash.value = "";
+    });
+  } finally {
+    creating.value = false;
+  }
 };
 
 const editingId = ref(null);
@@ -274,6 +300,7 @@ const signOut = async () => {
             </div>
             <Button
               type="submit"
+              :disabled="creating"
               class="min-h-[52px] rounded-full border-0 px-[32px] text-[15px] font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
               :style="{
                 backgroundColor: brand.accentColor,
@@ -281,7 +308,9 @@ const signOut = async () => {
                 transition: 'transform 200ms cubic-bezier(0.3, 1.4, 0.5, 1)',
               }"
             >
-              <IconPlus class="mr-[8px] inline h-4 w-4" aria-hidden="true" />Create shelf
+              <IconPlus class="mr-[8px] inline h-4 w-4" aria-hidden="true" />{{
+                creating ? "Creating..." : "Create shelf"
+              }}
             </Button>
           </form>
 
