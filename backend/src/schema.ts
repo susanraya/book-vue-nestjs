@@ -4,7 +4,7 @@
  * Add them here with `pgTable` from `drizzle-orm/pg-core`: `db()` creates every
  * table exported from this module the first time it connects.
  */
-import { pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, date, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 /** One row per account. The password is stored only as a bcrypt hash (NFR-001). */
 export const users = pgTable("users", {
@@ -32,5 +32,21 @@ export const shelves = pgTable("shelves", {
   userId: text("user_id")
     .notNull()
     .references(() => users.id),
+  createdAt: timestamp("created_at").notNull(),
+});
+
+/** One row per book. Read status toggles between read and unread (AC-025, AC-026). */
+export const books = pgTable("books", {
+  id: text("id").primaryKey(),
+  title: text("title").notNull(),
+  author: text("author").notNull(),
+  shelfId: text("shelf_id")
+    .notNull()
+    .references(() => shelves.id),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id),
+  read: boolean("read").notNull(),
+  readDate: date("read_date"),
   createdAt: timestamp("created_at").notNull(),
 });

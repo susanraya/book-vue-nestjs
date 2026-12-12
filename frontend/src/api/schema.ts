@@ -242,6 +242,33 @@ export interface components {
              */
             name: string;
         };
+        UpdateBookDto: {
+            /** @description Set to true to mark the book read, or false to mark it unread. */
+            read?: boolean;
+        };
+        BookDto: {
+            /**
+             * Format: uuid
+             * @description The book's unique identifier.
+             */
+            id: string;
+            /** @description The book's title. */
+            title: string;
+            /** @description The book's author. */
+            author: string;
+            /**
+             * Format: uuid
+             * @description The id of the shelf this book is on.
+             */
+            shelfId: string;
+            /** @description Whether the book is marked as read. */
+            read: boolean;
+            /**
+             * Format: date
+             * @description The date the book was marked read, or null when it has none recorded.
+             */
+            readDate: string | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -612,13 +639,28 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBookDto"];
+            };
+        };
         responses: {
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["BookDto"];
+                };
+            };
+            /** @description No book with this id exists for the signed-in person. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDto"];
+                };
             };
         };
     };

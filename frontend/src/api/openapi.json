@@ -433,28 +433,6 @@
       }
     },
     "/books/{bookId}": {
-      "patch": {
-        "operationId": "patch_books_by_bookid",
-        "parameters": [
-          {
-            "name": "bookId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "summary": "Edit title/author, toggle read status, or move to another owned shelf. Not-found if not owned; shelf-is-full if target full.",
-        "tags": [
-          "Api"
-        ]
-      },
       "delete": {
         "operationId": "delete_books_by_bookid",
         "parameters": [
@@ -475,6 +453,60 @@
         "summary": "Delete a book. Not-found if not owned.",
         "tags": [
           "Api"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_books_by_bookid",
+        "parameters": [
+          {
+            "name": "bookId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No book with this id exists for the signed-in person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit title/author, toggle read status, or move to another owned shelf. Not-found if not owned; shelf-is-full if target full.",
+        "tags": [
+          "Books"
         ]
       }
     }
@@ -657,6 +689,56 @@
         },
         "required": [
           "name"
+        ]
+      },
+      "UpdateBookDto": {
+        "type": "object",
+        "properties": {
+          "read": {
+            "type": "boolean",
+            "description": "Set to true to mark the book read, or false to mark it unread."
+          }
+        }
+      },
+      "BookDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The book's unique identifier.",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "description": "The book's title."
+          },
+          "author": {
+            "type": "string",
+            "description": "The book's author."
+          },
+          "shelfId": {
+            "type": "string",
+            "description": "The id of the shelf this book is on.",
+            "format": "uuid"
+          },
+          "read": {
+            "type": "boolean",
+            "description": "Whether the book is marked as read."
+          },
+          "readDate": {
+            "type": "string",
+            "description": "The date the book was marked read, or null when it has none recorded.",
+            "format": "date",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "author",
+          "shelfId",
+          "read",
+          "readDate"
         ]
       }
     }

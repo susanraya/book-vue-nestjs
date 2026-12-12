@@ -6,7 +6,7 @@
  * Every handler is a stub returning a placeholder. The shape comes from the approved
  * API spec; the behaviour does not exist yet.
  */
-import { Controller, Delete, Get, Patch, Post, Req, UseGuards } from "@nestjs/common";
+import { Controller, Delete, Get, Post, Req, UseGuards } from "@nestjs/common";
 import {
   ApiBearerAuth,
   ApiOkResponse,
@@ -93,21 +93,6 @@ export class ApiController {
   @Post("/shelves/:shelfId/books")
   postShelvesByShelfidBooks(): Record<string, string> {
     return notImplemented("POST /shelves/{shelfId}/books");
-  }
-
-  /** Edit title/author, toggle read status, or move to another owned shelf. Not-found if not owned; shelf-is-full if target full. */
-  @ApiOperation({
-    operationId: "patch_books_by_bookid",
-    summary:
-      "Edit title/author, toggle read status, or move to another owned shelf. Not-found if not owned; shelf-is-full if target full.",
-  })
-  @ApiParam({
-    name: "bookId",
-    type: String,
-  })
-  @Patch("/books/:bookId")
-  patchBooksByBookid(): Record<string, string> {
-    return notImplemented("PATCH /books/{bookId}");
   }
 
   /** Delete a book. Not-found if not owned. */

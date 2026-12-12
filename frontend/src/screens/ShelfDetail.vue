@@ -4,6 +4,7 @@ import { Button, Input, Label, Select, Tabs, Empty } from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
+import { api } from "@/api/client";
 
 const {
   IconPlus,
@@ -104,6 +105,8 @@ const panel = ref(null); // { id, mode }
 const form = reactive({ title: "", author: "", errorTitle: "", errorAuthor: "" });
 const edit = reactive({ title: "", author: "", errorTitle: "", errorAuthor: "" });
 const move = reactive({ target: "", error: "" });
+const togglingId = ref(null);
+const toggleErrors = reactive({});
 let timer = null;
 
 const readCount = computed(() => books.value.filter((b) => b.is_read).length);
@@ -205,12 +208,30 @@ function confirmMove(b) {
   closePanel();
 }
 
-function toggleRead(b) {
-  b.is_read = !b.is_read;
-  notice.value = {
-    text: `“${b.title}” is now marked ${b.is_read ? "read" : "unread"}.`,
-    undo: null,
-  };
+// [AC-025][AC-026] Toggles a book's read status through the API and reflects
+// the status the server confirms, rather than assuming the request succeeded.
+async function toggleRead(b) {
+  if (togglingId.value) return;
+  togglingId.value = b.id;
+  delete toggleErrors[b.id];
+  try {
+    const nextRead = !b.is_read;
+    const { data, error } = await api.PATCH("/books/{bookId}", {
+      params: { path: { bookId: b.id } },
+      body: { read: nextRead },
+    });
+    if (error || !data) {
+      toggleErrors[b.id] = `“${b.title}” could not be updated. Try again.`;
+      return;
+    }
+    b.is_read = data.read;
+    notice.value = {
+      text: `“${b.title}” is now marked ${data.read ? "read" : "unread"}.`,
+      undo: null,
+    };
+  } finally {
+    togglingId.value = null;
+  }
 }
 
 function removeBook(b) {
@@ -558,7 +579,7 @@ onUnmounted(() => {
                   </span>
                   <div class="flex items-center gap-2">
                     <Button
-                      class="min-h-[44px] px-4 text-[13px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                      class="min-h-[44px] px-4 text-[13px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50"
                       :style="{
                         ...pill,
                         ...focusRing,
@@ -566,9 +587,16 @@ onUnmounted(() => {
                         color: brand.accentColor,
                         border: `1px solid ${rgba(brand.accentColor, 0.35)}`,
                       }"
+                      :disabled="togglingId === b.id"
                       @click="toggleRead(b)"
                     >
-                      {{ b.is_read ? "Mark unread" : "Mark read" }}
+                      {{
+                        togglingId === b.id
+                          ? "Updating..."
+                          : b.is_read
+                            ? "Mark unread"
+                            : "Mark read"
+                      }}
                     </Button>
                     <Button
                       class="min-h-[44px] px-3 text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
@@ -608,6 +636,15 @@ onUnmounted(() => {
                     </Button>
                   </div>
                 </div>
+                <p
+                  v-if="toggleErrors[b.id]"
+                  role="alert"
+                  class="mx-5 mb-3 flex items-start gap-2 text-[13px]"
+                  :style="{ color: brand.accentColor }"
+                >
+                  <IconAlertCircle class="mt-[2px] h-4 w-4 shrink-0" aria-hidden="true" />
+                  {{ toggleErrors[b.id] }}
+                </p>
 
                 <Transition
                   :enter-active-class="`transition duration-250 ${ease} motion-reduce:transition-none`"

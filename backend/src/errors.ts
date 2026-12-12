@@ -44,6 +44,12 @@ export const SHELF_NOT_FOUND = {
   message: "No shelf with this id exists for the signed-in person.",
 };
 
+export const BOOK_NOT_FOUND = {
+  status: 404,
+  code: "BOOK_NOT_FOUND",
+  message: "No book with this id exists for the signed-in person.",
+};
+
 export const UNAUTHORIZED = {
   status: 401,
   code: "UNAUTHORIZED",
